@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T13:01:30-05:00",
+ "actualizado": "2026-12-02T13:17:33-05:00",
  "total": 233,
  "docs": [
   {
@@ -146,7 +146,7 @@
    "estado": "Culminado",
    "fecha_aprobacion": "23/09/2026",
    "fecha_expiracion": "23/09/2029",
-   "ruta": "https://drive.google.com/file/d/1gjDIVQNxE_IkfE0mMO2wDBmDafOYpMvQ/view?usp=drive_link"
+   "ruta": "https://drive.google.com/file/d/1gY7Szo9C-Bh9zrono5rZ0nkDIf6aSShF/view?usp=drive_link"
   },
   {
    "tipo": "Procedimientos Estratégicos",
@@ -158,7 +158,7 @@
    "estado": "Culminado",
    "fecha_aprobacion": "01/08/2023",
    "fecha_expiracion": "01/08/2026",
-   "ruta": "https://drive.google.com/file/d/10bVKgRdfsd62DffH8ae2Bga6KPe7MCvB/view?usp=sharing"
+   "ruta": "PR-E-02 Gestión de Información Confidencial.pdf"
   },
   {
    "tipo": "Procedimientos Estratégicos",
