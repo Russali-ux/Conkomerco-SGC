@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T17:03:22-05:00",
+ "actualizado": "2026-12-02T17:21:20-05:00",
  "total": 233,
  "docs": [
   {
@@ -182,7 +182,7 @@
    "estado": "Culminado",
    "fecha_aprobacion": "14/07/2026",
    "fecha_expiracion": "14/07/2029",
-   "ruta": "https://drive.google.com/file/d/1l5CbbAJ5tAZSD0uimDBHa_x6z5KA8_NQ/view?usp=drive_link"
+   "ruta": ""
   },
   {
    "tipo": "Procedimientos Estratégicos",
@@ -402,7 +402,8 @@
    "estado": "Culminado",
    "fecha_aprobacion": "05/08/2024",
    "fecha_expiracion": "09/08/2027",
-   "ruta": "https://drive.google.com/file/d/18UPg10VUPrUG3hZ3dJjzIs-hxqsPkFe8/view?usp=sharing"
+   "ruta": "https://drive.google.com/file/d/18UPg10VUPrUG3hZ3dJjzIs-hxqsPkFe8/view?usp=sharing",
+   "vivo": "https://docs.google.com/spreadsheets/d/1xYD9qQBtU9jyYMFFeAMTL_LkrMhoL_DEoKTfhk6FsMc/edit?usp=drive_link"
   },
   {
    "tipo": "Formatos",
