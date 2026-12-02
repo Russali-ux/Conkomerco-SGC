@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T13:23:47-05:00",
+ "actualizado": "2026-12-02T14:50:13-05:00",
  "total": 233,
  "docs": [
   {
@@ -154,11 +154,11 @@
    "codigo": "PR-E-02",
    "departamento": "Calidad",
    "nombre": "Gestion de Información Confidencial",
-   "version": "1.0",
+   "version": "3.0",
    "estado": "Culminado",
-   "fecha_aprobacion": "01/08/2023",
-   "fecha_expiracion": "01/08/2026",
-   "ruta": "PR-E-02 Gestión de Información Confidencial.pdf"
+   "fecha_aprobacion": "01/08/2026",
+   "fecha_expiracion": "01/08/2029",
+   "ruta": ""
   },
   {
    "tipo": "Procedimientos Estratégicos",
