@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T12:40:56-05:00",
+ "actualizado": "2026-12-02T12:42:55-05:00",
  "total": 233,
  "docs": [
   {
@@ -2754,10 +2754,10 @@
    "codigo": "DI-03",
    "departamento": "Calidad",
    "nombre": "Organización de Carpetas",
-   "version": "2.0",
+   "version": "4.0",
    "estado": "Culminado",
-   "fecha_aprobacion": "22/11/2021",
-   "fecha_expiracion": "22/11/2024",
+   "fecha_aprobacion": "27/09/2026",
+   "fecha_expiracion": "27/09/2029",
    "ruta": "https://drive.google.com/file/d/1GYYnoxw3a4GuAzo8xKyeFQ5o6QcjNXl-/view?usp=sharing"
   },
   {
