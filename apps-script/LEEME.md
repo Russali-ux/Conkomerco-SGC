@@ -1,37 +1,41 @@
-# Conexión en tiempo real: FT-01 Lista Maestra → SGC web
+# Conexión FT-01 Lista Maestra → SGC web
 
-La web (`index.html`) lee la hoja **FT-01 Lista Maestra de Documentos** cada vez que se abre,
-cada 5 minutos y al pulsar **⟳ Actualizar**. Si la hoja no responde, muestra la copia local
-incluida en el HTML (insignia roja "Sin conexión a FT-01").
+Google Workspace de Conkomerco solo permite que la aplicación web la vean usuarios de Conkomerco,
+así que la web pública no puede leer el script directamente. En su lugar:
 
-## Puesta en marcha (una sola vez, ~5 min)
+1. El Apps Script (cuenta russbelt.aliaga@conkomerco.com) lee FT-01.
+2. Cuando detecta una edición, en ≤ 1 minuto escribe `data/ft01.json` en este repo (solo si algo cambió).
+3. GitHub Pages publica el archivo (~1 min) y `index.html` lo lee al abrir, cada 5 min y con **⟳ Actualizar**.
+4. Si el archivo no responde, la web muestra la copia local incluida en el HTML.
 
-1. Abre la hoja FT-01 con la cuenta **russbelt.aliaga@conkomerco.com**.
-2. Menú **Extensiones → Apps Script**.
-3. Borra el contenido de `Código.gs` y pega todo `FT01_API.gs`. Guarda (💾).
-4. **Implementar → Nueva implementación** → tipo **Aplicación web**:
-   - Descripción: `API FT-01 SGC`
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier usuario**
-5. Autoriza los permisos (solo lectura de la hoja) y copia la **URL de la aplicación web** (termina en `/exec`).
-6. Comprueba: abre `URL/exec?debug=1` → debe listar las pestañas, la fila de encabezados y cuántos documentos detectó en cada una.
-7. Pega la URL en `index.html`:
-   ```js
-   var SHEET_API = "https://script.google.com/macros/s/XXXX/exec";
-   ```
+Tiempo total desde que editas la hoja hasta que se ve en la web: unos 1–3 minutos.
 
-## Qué lee el script
+## Configuración (una sola vez)
 
-- Todas las pestañas visibles; en cada una busca la fila de encabezados con **Código** y **Nombre**.
-- Columnas reconocidas (sin importar tildes/mayúsculas): Código, Nombre, Departamento/Área,
-  Versión, Estado, Fecha de aprobación, Fecha de expiración/vencimiento, Ruta/Enlace, Vivo/Registro.
-- La categoría sale del prefijo del código (P-, M-, PR-E-, PR-O-, PR-S-, INS-, FT-, DI-, DE-).
-- Los enlaces pueden ser texto, hipervínculos insertados o `=HYPERLINK(...)`.
+### A. Token de GitHub
+1. GitHub → Settings → Developer settings → **Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Nombre `FT01 SGC`, caducidad la que prefieras (p. ej. 1 año).
+3. Repository access: **Only select repositories → Russali-ux/Conkomerco-SGC**.
+4. Permissions → Repository permissions → **Contents: Read and write**. Nada más.
+5. Genera y copia el token (`github_pat_...`). No lo compartas en chats ni lo pegues en el código.
+
+### B. Apps Script
+1. Pega la versión completa de `FT01_API.gs` en el proyecto **API FT-01 SGC** y guarda.
+2. ⚙️ **Configuración del proyecto → Propiedades del script → Agregar propiedad**:
+   `GITHUB_TOKEN` = el token del paso A. Guarda.
+3. En el selector de funciones elige **instalarActivadores** → **Ejecutar** → autoriza (pedirá permiso para servicios externos y activadores).
+4. Elige **publicarEnGitHub** → **Ejecutar**. El registro debe decir `Publicado en GitHub: N documentos.`
+
+## Comprobar
+
+- Repo: aparece un commit "FT-01: actualización automática…" que modifica `data/ft01.json`.
+- Web: la etiqueta verde junto a la lista muestra "● FT-01 · fecha hora" de la última publicación.
+- Diagnóstico de columnas: con sesión de Conkomerco abre la URL `/exec?debug=1` de la implementación.
 
 ## Notas
 
-- La hoja **no** se hace pública: solo se expone el JSON con los campos de la lista maestra.
-- Los cambios en la hoja se ven en la web en ≤ 1 minuto (caché del script) al recargar o en la siguiente relectura.
-- Si cambias el código del script: **Implementar → Gestionar implementaciones → Editar → Nueva versión** (la URL se mantiene).
-- Si Google Workspace de Conkomerco no permite "Cualquier usuario", el administrador debe habilitar
-  el uso compartido externo de Apps Script; con acceso "solo Conkomerco" la web pública no podrá leerla.
+- `publicarSiHayCambios` corre cada minuto pero solo trabaja si hubo una edición.
+  `publicarEnGitHub` también corre cada hora como respaldo (cambios por fórmulas).
+- Si el token caduca, el registro de ejecuciones mostrará "GitHub respondió 401": genera otro y reemplaza la propiedad.
+- Columnas reconocidas: Código, Nombre, Departamento/Área, Versión, Estado, Fecha de aprobación,
+  Fecha de expiración/vencimiento, Ruta/Enlace, Vivo/Registro. La categoría sale del prefijo del código.

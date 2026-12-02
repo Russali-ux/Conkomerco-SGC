@@ -200,3 +200,97 @@ function build_(debug) {
   if (debug) out.diagnostico = report;
   return out;
 }
+
+
+/* ===========================================================================
+ * PUBLICACIÓN EN GITHUB (Workspace de Conkomerco no permite acceso público)
+ * El script escribe data/ft01.json en el repo Russali-ux/Conkomerco-SGC y
+ * GitHub Pages lo sirve a la web. Solo hace commit si la lista cambió.
+ *
+ * Configuración (una vez):
+ *   1. Configuración del proyecto (⚙️) → Propiedades del script →
+ *      agregar  GITHUB_TOKEN = <token fine-grained con Contents: Read and write
+ *      solo para el repo Conkomerco-SGC>
+ *   2. Ejecutar  instalarActivadores  (una vez) y autorizar.
+ *   3. Ejecutar  publicarEnGitHub  para la primera publicación.
+ * ======================================================================== */
+
+var GH_OWNER  = 'Russali-ux';
+var GH_REPO   = 'Conkomerco-SGC';
+var GH_BRANCH = 'main';
+var GH_PATH   = 'data/ft01.json';
+
+/** Crea los activadores: marca cambios al editar y publica cada minuto si hay cambios. */
+function instalarActivadores() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    var f = t.getHandlerFunction();
+    if (f === 'marcarCambio' || f === 'publicarSiHayCambios') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('marcarCambio').forSpreadsheet(SHEET_ID).onEdit().create();
+  ScriptApp.newTrigger('marcarCambio').forSpreadsheet(SHEET_ID).onChange().create();
+  ScriptApp.newTrigger('publicarSiHayCambios').timeBased().everyMinutes(1).create();
+  // Respaldo: además publica cada hora aunque no se detecte edición (p. ej. fórmulas)
+  ScriptApp.newTrigger('publicarEnGitHub').timeBased().everyHours(1).create();
+  Logger.log('Activadores instalados.');
+}
+
+function marcarCambio() {
+  PropertiesService.getScriptProperties().setProperty('FT01_PENDIENTE', String(Date.now()));
+}
+
+function publicarSiHayCambios() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('FT01_PENDIENTE')) return;
+  props.deleteProperty('FT01_PENDIENTE');
+  publicarEnGitHub();
+}
+
+/** Lee FT-01 y actualiza data/ft01.json en GitHub (solo si cambió el contenido). */
+function publicarEnGitHub() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var token = props.getProperty('GITHUB_TOKEN');
+    if (!token) throw new Error('Falta la propiedad GITHUB_TOKEN en Propiedades del script.');
+
+    var data = build_(false);
+    if (!data.docs.length) throw new Error('No se detectaron documentos en FT-01; no se publica.');
+
+    // Huella sin la marca de tiempo para no publicar si nada cambió
+    var huella = Utilities.base64Encode(Utilities.computeDigest(
+      Utilities.DigestAlgorithm.SHA_256, JSON.stringify(data.docs), Utilities.Charset.UTF_8));
+    if (huella === props.getProperty('FT01_HUELLA')) { Logger.log('Sin cambios.'); return; }
+
+    var api = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_PATH;
+    var headers = {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+
+    var sha = null;
+    var cur = UrlFetchApp.fetch(api + '?ref=' + GH_BRANCH, { headers: headers, muteHttpExceptions: true });
+    if (cur.getResponseCode() === 200) sha = JSON.parse(cur.getContentText()).sha;
+
+    var body = {
+      message: 'FT-01: actualización automática de la Lista Maestra (' + data.total + ' documentos)',
+      content: Utilities.base64Encode(JSON.stringify(data, null, 1), Utilities.Charset.UTF_8),
+      branch: GH_BRANCH
+    };
+    if (sha) body.sha = sha;
+
+    var res = UrlFetchApp.fetch(api, {
+      method: 'put', headers: headers, contentType: 'application/json',
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    var code = res.getResponseCode();
+    if (code !== 200 && code !== 201) {
+      throw new Error('GitHub respondió ' + code + ': ' + res.getContentText().slice(0, 300));
+    }
+    props.setProperty('FT01_HUELLA', huella);
+    Logger.log('Publicado en GitHub: ' + data.total + ' documentos.');
+  } finally {
+    lock.releaseLock();
+  }
+}
