@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T15:47:28-05:00",
+ "actualizado": "2026-12-02T15:53:24-05:00",
  "total": 233,
  "docs": [
   {
@@ -2778,11 +2778,11 @@
    "codigo": "DI-07",
    "departamento": "Calidad",
    "nombre": "Realización de la debida diligencia contra el soborno sobre Terceros",
-   "version": "1.0",
+   "version": "2.0",
    "estado": "Culminado",
-   "fecha_aprobacion": "10/07/2023",
-   "fecha_expiracion": "10/07/2026",
-   "ruta": "https://drive.google.com/file/d/1GYYnoxw3a4GuAzo8xKyeFQ5o6QcjNXl-/view?usp=sharing"
+   "fecha_aprobacion": "10/07/2026",
+   "fecha_expiracion": "10/07/2029",
+   "ruta": "https://drive.google.com/file/d/1jZE-rquo92-MD12VE3mrQbfrZiElJf-M/view?usp=drive_link"
   },
   {
    "tipo": "Documentos Internos",
