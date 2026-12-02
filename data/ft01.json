@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T17:21:20-05:00",
+ "actualizado": "2026-12-02T17:48:58-05:00",
  "total": 233,
  "docs": [
   {
@@ -411,11 +411,12 @@
    "codigo": "FT-11",
    "departamento": "Calidad",
    "nombre": "Plan de Auditoria Interna",
-   "version": "1.0",
+   "version": "2.0",
    "estado": "Culminado",
    "fecha_aprobacion": "05/08/2024",
    "fecha_expiracion": "09/08/2027",
-   "ruta": "https://drive.google.com/file/d/1VSOJ7XxONdlQJfZmQf0_d1wWOeYcT4ll/view?usp=sharing"
+   "ruta": "https://drive.google.com/file/d/1VSOJ7XxONdlQJfZmQf0_d1wWOeYcT4ll/view?usp=sharing",
+   "vivo": "https://drive.google.com/drive/u/1/folders/1V47E5RZ8yr_ACKJ0Jw_cLzso2DXq1kMT"
   },
   {
    "tipo": "Formatos",
