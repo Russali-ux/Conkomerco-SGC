@@ -1,7 +1,7 @@
 /**
  * FT-01 Lista Maestra de Documentos → API JSON para el SGC de Conkomerco
  * ---------------------------------------------------------------------------
- * Pegar este archivo en: Hoja FT-01 → Extensiones → Apps Script.
+ * Pegar este archivo en Apps Script (desde la hoja FT-01 o en script.google.com).
  * Implementar como "Aplicación web":
  *   - Ejecutar como: Yo (russbelt.aliaga@conkomerco.com)
  *   - Quién tiene acceso: Cualquier usuario (o "Cualquier usuario con cuenta de Google")
@@ -16,6 +16,7 @@
 
 var CACHE_SECONDS = 60;          // cada cuánto se vuelve a leer la hoja como máximo
 var TZ = 'America/Lima';
+var SHEET_ID = '1d8iDhSvxPDL_BVr5wq_9oJXdJ-ULNWlWYgziZMZv1NQ'; // FT-01 Lista Maestra
 
 // Categorías del SGC (mismas claves que usa index.html)
 var CATS = {
@@ -132,7 +133,7 @@ function linkOf_(rich, formula, value) {
 }
 
 function build_(debug) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.openById(SHEET_ID);
   var docs = [];
   var seen = {};
   var report = [];
