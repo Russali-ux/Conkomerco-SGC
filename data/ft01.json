@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T16:37:22-05:00",
+ "actualizado": "2026-12-02T17:03:22-05:00",
  "total": 233,
  "docs": [
   {
@@ -178,10 +178,10 @@
    "codigo": "PR-E-04",
    "departamento": "Calidad",
    "nombre": "Auditoria Interna del SGC",
-   "version": "2.0",
+   "version": "3.0",
    "estado": "Culminado",
-   "fecha_aprobacion": "14/07/2023",
-   "fecha_expiracion": "14/07/2026",
+   "fecha_aprobacion": "14/07/2026",
+   "fecha_expiracion": "14/07/2029",
    "ruta": "https://drive.google.com/file/d/1l5CbbAJ5tAZSD0uimDBHa_x6z5KA8_NQ/view?usp=drive_link"
   },
   {
