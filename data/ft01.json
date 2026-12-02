@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T15:40:39-05:00",
+ "actualizado": "2026-12-02T15:41:22-05:00",
  "total": 233,
  "docs": [
   {
@@ -2768,8 +2768,8 @@
    "nombre": "Reglamento Interno de Trabajo",
    "version": "2.0",
    "estado": "Culminado",
-   "fecha_aprobacion": "30/07/2023",
-   "fecha_expiracion": "30/07/2026",
+   "fecha_aprobacion": "22/11/2024",
+   "fecha_expiracion": "22/11/2027",
    "ruta": "https://drive.google.com/file/d/1GYYnoxw3a4GuAzo8xKyeFQ5o6QcjNXl-/view?usp=sharing"
   },
   {
