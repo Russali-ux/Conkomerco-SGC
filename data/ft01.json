@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T12:26:53-05:00",
+ "actualizado": "2026-12-02T12:40:56-05:00",
  "total": 233,
  "docs": [
   {
@@ -2718,10 +2718,10 @@
    "codigo": "INS-02",
    "departamento": "Calidad",
    "nombre": "INSTRUCTIVO DE FIRMAS DIGITALES",
-   "version": "1.0",
+   "version": "3.0",
    "estado": "Culminado",
-   "fecha_aprobacion": "23/05/2022",
-   "fecha_expiracion": "23/05/2024",
+   "fecha_aprobacion": "27/09/2026",
+   "fecha_expiracion": "27/09/2029",
    "ruta": "https://drive.google.com/file/d/1cxJEnKgMy6RyK_ysUhPZ8VoGlD88r8A0/view"
   },
   {
