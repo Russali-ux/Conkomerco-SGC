@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T12:17:24-05:00",
+ "actualizado": "2026-12-02T12:26:53-05:00",
  "total": 233,
  "docs": [
   {
@@ -290,7 +290,8 @@
    "estado": "Culminado",
    "fecha_aprobacion": "01/07/2025",
    "fecha_expiracion": "01/07/2028",
-   "ruta": "https://drive.google.com/file/d/1zuIcOrj33s5CDjAigPevw6swnKXZr-ub/view?usp=drive_link"
+   "ruta": "https://drive.google.com/file/d/1zuIcOrj33s5CDjAigPevw6swnKXZr-ub/view?usp=drive_link",
+   "vivo": "https://docs.google.com/spreadsheets/d/1d8iDhSvxPDL_BVr5wq_9oJXdJ-ULNWlWYgziZMZv1NQ/edit?usp=drive_link"
   },
   {
    "tipo": "Formatos",
