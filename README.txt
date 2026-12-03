@@ -1,15 +1,6 @@
-Estructura recomendada:
+SGC Conkomerco S.A.C. — Sistema de Gestión de Calidad
 
-landing_sgc_optimizado/
-│
-├── index.html
-├── images/
-│   ├── logo.jpg
-│   ├── mapa-procesos.jpg
-│   ├── objetivos.jpg
-│   └── indicadores.jpg
-
-Paso siguiente:
-1. Extraer las imágenes Base64 del HTML.
-2. Guardarlas dentro de /images.
-3. Reemplazar los src="data:image..." por rutas relativas.
+Web publicada en Cloudflare Pages con Cloudflare Access.
+Datos: Supabase (Conkosafe Lab) con RLS, tablas sgc_*.
+Sincronización desde la hoja FT-01: apps-script/Code.gs.
+Instalación y uso: apps-script/LEEME.md
