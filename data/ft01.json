@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fuente": "FT-01 Lista Maestra de Documentos",
- "actualizado": "2026-12-02T19:01:20-05:00",
+ "actualizado": "2026-12-02T19:06:34-05:00",
  "total": 233,
  "docs": [
   {
@@ -182,7 +182,7 @@
    "estado": "Culminado",
    "fecha_aprobacion": "14/07/2026",
    "fecha_expiracion": "14/07/2029",
-   "ruta": ""
+   "ruta": "https://drive.google.com/file/d/1kPquXXJmIe-NzWgttP0GGMGqrAkDS9jj/view?usp=drive_link"
   },
   {
    "tipo": "Procedimientos Estratégicos",
