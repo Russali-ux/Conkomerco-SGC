@@ -33,7 +33,8 @@ function procesarInvitados_(t) {
 /* ============================ Cloudflare ================================= */
 
 function cf_(metodo, ruta, cuerpo) {
-  var token = PropertiesService.getScriptProperties().getProperty('CF_TOKEN');
+  var token = String(PropertiesService.getScriptProperties().getProperty('CF_TOKEN') || '')
+    .replace(/^\s*(Bearer\s+)?["']?|["']?\s*$/g, '');  // quita espacios, comillas o "Bearer" pegados por error
   var opt = { method: metodo, muteHttpExceptions: true, contentType: 'application/json',
               headers: { Authorization: 'Bearer ' + token } };
   if (cuerpo) opt.payload = JSON.stringify(cuerpo);
@@ -78,6 +79,11 @@ function sincronizarCloudflare_(invitados) {
 
 /** Ejecutar a mano para probar el token y ver la regla actual. */
 function diagnosticoCloudflare() {
+  var t = String(PropertiesService.getScriptProperties().getProperty('CF_TOKEN') || '').trim();
+  Logger.log('CF_TOKEN: ' + (t ? t.length + ' caracteres' : 'NO CONFIGURADO'));
+  var v = UrlFetchApp.fetch('https://api.cloudflare.com/client/v4/user/tokens/verify',
+    { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t.replace(/^Bearer\s+/, '') } });
+  Logger.log('Verificación del token: ' + v.getContentText());
   var pol = (cf_('get', '/access/policies?per_page=100') || []).filter(function (p) { return p.name === CF_POLITICA; })[0];
   Logger.log(pol ? JSON.stringify(pol.include) : 'No se encontró la regla "' + CF_POLITICA + '"');
   PropertiesService.getScriptProperties().deleteProperty('CF_HUELLA'); // fuerza revisión en el próximo minuto
