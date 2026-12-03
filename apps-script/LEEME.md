@@ -4,13 +4,15 @@
 |---|---|
 | **Cloudflare Pages + Access** | Publica la web y solo deja entrar a `@conkomerco.com` y a invitados. |
 | **Supabase (Conkosafe Lab), RLS** | Guarda la lista FT-01 y decide qué ve cada correo. |
-| **Apps Script (API FT-01 SGC)** | Sincroniza FT-01 → Supabase, avisa solicitudes y comparte/retira archivos de Drive. |
+| **Apps Script (API FT-01 SGC)** | Sincroniza FT-01 → Supabase, avisa solicitudes y prepara el PDF de cada copia controlada. |
+| **Edge Function `sgc-copias`** | Sella el PDF (copia controlada), lo guarda en un bucket privado y entrega descargas validadas. |
 | **GitHub (repo privado)** | Solo el código y su historial de cambios. |
 
 Reglas (RLS, en la base de datos):
 
 - `@conkomerco.com`: ve todos los documentos con sus enlaces.
-- Invitado activo (tabla `sgc_invitados`): ve toda la lista. El enlace de un documento aparece solo después de que un administrador aprueba su solicitud.
+- Invitado activo (tabla `sgc_invitados`): ve toda la lista, **nunca** el enlace ni el archivo original de Drive.
+  Si un administrador aprueba su solicitud, puede descargar una **copia controlada** en PDF.
 - Cualquier otro correo: no recibe datos.
 - Administradores (`sgc_admins`, hoy russbelt.aliaga@conkomerco.com): aprueban, rechazan y revocan solicitudes, gestionan invitados y ven el registro de accesos.
 
@@ -21,6 +23,7 @@ Reglas (RLS, en la base de datos):
 1. Supabase → proyecto **Conkosafe Lab** → **Database → Vault** (o *Integrations → Vault*) → secreto `sgc_sync_token` → mostrar y copiar.
 2. Apps Script **API FT-01 SGC** → ⚙️ **Propiedades del script**: agregar `SGC_TOKEN` = ese valor. Borrar `GITHUB_TOKEN` si sigue ahí.
 3. Editor: reemplazar todo `Código.gs` por `apps-script/Code.gs`. Guardar.
+   **Servicios → + → Drive API** → Agregar (convierte Word/Excel/PowerPoint a PDF).
 4. Elegir **instalar** → **Ejecutar** → autorizar (Drive, Gmail, servicios externos, activadores).
    El registro debe decir `Sincronizado con Supabase: N documentos.`
 5. **Implementar → Gestionar implementaciones** → archivar la aplicación web antigua (ya no se usa).
@@ -67,15 +70,24 @@ Cuando Cloudflare funcione:
 
 ## Uso diario
 
-- **Invitado:** entra, ve todo el SGC y pulsa **🔒 Solicitar acceso** en un documento con un motivo.
+- **Invitado:** entra, ve todo el SGC y pulsa **🔒 Solicitar copia** en un documento, con un motivo.
 - **Administrador:** recibe un correo. En el SGC → **Administración → Solicitudes** → Aprobar / Rechazar.
-  Al aprobar, en ≤ 1 minuto el Apps Script comparte el archivo de Drive con el invitado (lector) y le envía el enlace.
-  **Revocar** quita el permiso de Drive.
-- Todo queda registrado: quién pidió, quién resolvió, cuándo, y cada ingreso (Administración → Registro de accesos).
+- **Al aprobar**, en ≤ 1 minuto se emite la **copia controlada**:
+  - N.º correlativo `CC-AAAA-NNNN`.
+  - Marca de agua «COPIA CONTROLADA» y banda inferior en cada página con N.º, código y versión, receptor, fecha de emisión y vigencia.
+  - Página final «Registro de entrega»: documento, versión, receptor, motivo, quién aprobó y cuándo, vigencia y descargas permitidas.
+  - Se guarda en el bucket privado `sgc-copias`; el invitado recibe un correo y la descarga con **⬇ Copia controlada**.
+- Cada descarga pasa por la función `sgc-copias`, que comprueba la sesión, que el invitado siga activo, que la solicitud
+  siga aprobada, la vigencia y el límite de descargas; la registra y entrega un enlace temporal de 60 segundos.
+- **Revocar** anula la copia: ya no se puede descargar.
+- Parámetros (tabla `sgc_meta`): `copia_dias` = 30 (vigencia) y `copia_max_descargas` = 3.
+- Todo queda registrado: quién pidió, quién aprobó, N.º de copia, cada descarga y cada ingreso
+  (Administración → Solicitudes y Registro de accesos). La tabla `sgc_copias` es el registro de distribución.
 
 ## Notas
 
-- Si la columna «Drive» de una solicitud muestra `error: …`, el archivo no se pudo compartir (p. ej. está en una
-  unidad compartida sin permiso para externos). Compártelo a mano en Drive.
-- Revocar quita el permiso de lector del invitado aunque se lo hubieras dado antes por otra vía.
+- Si la columna «Copia controlada» muestra `error: …`, no se pudo generar el PDF (p. ej. el enlace es una carpeta
+  o un formato no convertible). Corrige el enlace en FT-01, revoca y pide al invitado que vuelva a solicitar.
+- La copia controlada disuade y deja trazabilidad, pero un PDF descargado puede copiarse; la protección es el sello
+  con el nombre del receptor, la vigencia y el registro de entrega.
 - Para agregar otro administrador: Supabase → SQL → `insert into sgc_admins values ('correo@conkomerco.com');`

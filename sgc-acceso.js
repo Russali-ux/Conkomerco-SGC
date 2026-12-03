@@ -2,7 +2,8 @@
  * SGC Conkomerco — sesión y datos desde Supabase (proyecto Conkosafe Lab).
  * La seguridad real está en las políticas RLS de las tablas sgc_*:
  *   - @conkomerco.com: ve todo, con enlaces.
- *   - Invitado activo (sgc_invitados): ve la lista; el enlace solo tras aprobación.
+ *   - Invitado activo (sgc_invitados): ve la lista, nunca el enlace de Drive. Con aprobación
+ *     descarga una COPIA CONTROLADA sellada (Edge Function sgc-copias), con vigencia y descargas limitadas.
  *   - Cualquier otro correo: no recibe datos.
  * Esta página solo muestra lo que la base de datos le entrega.
  */
@@ -21,6 +22,7 @@
 
   var yo = { email: "", interno: false, admin: false };
   var misSolicitudes = {};   // codigo -> estado más reciente
+  var misCopias = {};        // codigo -> copia controlada más reciente
   var cargando = false, temporizador = null, registrado = false;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -86,7 +88,8 @@
       sb.from("sgc_documentos").select("*").order("codigo"),
       sb.from("sgc_enlaces").select("codigo,ruta,vivo"),
       sb.from("sgc_meta").select("clave,valor"),
-      yo.interno ? Promise.resolve({ data: [] }) : sb.from("sgc_solicitudes").select("codigo,estado,creado_en").order("creado_en")
+      yo.interno ? Promise.resolve({ data: [] }) : sb.from("sgc_solicitudes").select("codigo,estado,creado_en").order("creado_en"),
+      yo.interno ? Promise.resolve({ data: [] }) : sb.from("sgc_copias").select("codigo,numero,vence,descargas,max_descargas,storage_path,anulada,emitida_en").order("emitida_en")
     ]).then(function (res) {
       var err = res.find(function (r) { return r.error; });
       if (err) throw err.error;
@@ -99,6 +102,8 @@
       (res[1].data || []).forEach(function (e) { enlaces[e.codigo] = e; });
       misSolicitudes = {};
       (res[3].data || []).forEach(function (s) { misSolicitudes[s.codigo] = s.estado; });
+      misCopias = {};
+      (res[4].data || []).forEach(function (c) { misCopias[c.codigo] = c; });
       window.SGC.setDocs(docs.map(function (d) {
         var e = enlaces[d.codigo] || {};
         return {
@@ -106,7 +111,7 @@
           nombre: d.nombre, version: d.version || "", estado: d.estado || "",
           fecha_aprobacion: d.fecha_aprobacion || "", fecha_expiracion: d.fecha_expiracion || "",
           tiene_enlace: d.tiene_enlace, tiene_vivo: d.tiene_vivo,
-          ruta: e.ruta || "", vivo: yo.interno ? (e.vivo || "") : ""
+          ruta: yo.interno ? (e.ruta || "") : "", vivo: yo.interno ? (e.vivo || "") : ""
         };
       }));
       var meta = {};
@@ -129,21 +134,50 @@
 
   /* ─────────────── Columna «Acceso» para invitados ─────────────── */
   window.SGC_ACCESO = function (d) {
-    if (yo.interno) return null;                       // comportamiento normal
-    if (d.ruta && /^https?:/i.test(d.ruta)) return null; // aprobado: la base de datos ya entrega el enlace
+    if (yo.interno) return null;                       // comportamiento normal: enlace de Drive
     if (!d.tiene_enlace) return '<span class="nolink">— sin enlace</span>';
     var est = misSolicitudes[d.codigo];
+    var btn = '<button type="button" class="dreq" data-solicitar="' + esc(d.codigo) + '" data-nombre="' + esc(d.nombre) + '">🔒 Solicitar copia</button>';
     if (est === "pendiente") return '<span class="dwait">⏳ Solicitud enviada</span>';
-    var btn = '<button type="button" class="dreq" data-solicitar="' + esc(d.codigo) + '" data-nombre="' + esc(d.nombre) + '">🔒 Solicitar acceso</button>';
+    if (est === "aprobada") {
+      var c = misCopias[d.codigo];
+      if (!c || !c.storage_path) return '<span class="dwait">⏳ Preparando copia controlada</span>';
+      var hoy = new Date().toISOString().slice(0, 10);
+      if (c.anulada) return '<span class="dno">Copia anulada</span> ' + btn;
+      if (c.vence < hoy) return '<span class="dno">Copia vencida</span> ' + btn;
+      if (c.descargas >= c.max_descargas) return '<span class="dno">Descargas agotadas</span> ' + btn;
+      return '<button type="button" class="dlink" data-descargar="' + esc(d.codigo) + '" title="Válida hasta ' + esc(c.vence) + '">⬇ Copia controlada</button>' +
+        '<br><span style="font-size:9.5px;color:var(--text4);font-family:var(--mono)">' + esc(c.numero) + ' · ' + c.descargas + '/' + c.max_descargas + '</span>';
+    }
     if (est === "rechazada" || est === "revocada") return '<span class="dno">' + (est === "rechazada" ? "Rechazada" : "Revocada") + '</span> ' + btn;
     return btn;
   };
 
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-solicitar]");
-    if (!b) return;
-    abrirModal(b.getAttribute("data-solicitar"), b.getAttribute("data-nombre"));
+    if (b) { abrirModal(b.getAttribute("data-solicitar"), b.getAttribute("data-nombre")); return; }
+    var dl = e.target.closest && e.target.closest("[data-descargar]");
+    if (dl) descargarCopia(dl);
   });
+
+  function descargarCopia(boton) {
+    var codigo = boton.getAttribute("data-descargar");
+    boton.disabled = true;
+    boton.textContent = "⏳ Preparando…";
+    sb.functions.invoke("sgc-copias", { body: { accion: "descargar", codigo: codigo } }).then(function (r) {
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function (j) {
+          throw new Error((j && j.error) || r.error.message);
+        });
+      }
+      window.location.href = r.data.url;
+      window.sgcCargar("silencioso");
+    }).catch(function (err) {
+      window.alert("No se pudo descargar: " + (err && err.message ? err.message : err));
+      window.sgcCargar("silencioso");
+    });
+  }
 
   var modalCodigo = null;
   function abrirModal(codigo, nombre) {
@@ -183,7 +217,7 @@
 
   function cargarAdmin() {
     Promise.all([
-      sb.from("sgc_solicitudes").select("*, sgc_documentos(nombre)").order("creado_en", { ascending: false }).limit(300),
+      sb.from("sgc_solicitudes").select("*, sgc_documentos(nombre), sgc_copias(numero,vence,descargas,max_descargas,anulada)").order("creado_en", { ascending: false }).limit(300),
       sb.from("sgc_invitados").select("*").order("creado_en", { ascending: false }),
       sb.from("sgc_accesos").select("*").order("en", { ascending: false }).limit(100)
     ]).then(function (res) {
@@ -198,7 +232,7 @@
     $("adm-sol-n").textContent = pend ? "(" + pend + ")" : "";
     if (!rows.length) { $("adm-sol").innerHTML = '<div class="adm-empty">Sin solicitudes.</div>'; return; }
     rows.sort(function (a, b) { return (a.estado === "pendiente" ? 0 : 1) - (b.estado === "pendiente" ? 0 : 1); });
-    $("adm-sol").innerHTML = '<div class="twrap"><table><thead><tr><th>Fecha</th><th>Invitado</th><th>Documento</th><th>Motivo</th><th>Estado</th><th>Drive</th><th>Acción</th></tr></thead><tbody>' +
+    $("adm-sol").innerHTML = '<div class="twrap"><table><thead><tr><th>Fecha</th><th>Invitado</th><th>Documento</th><th>Motivo</th><th>Estado</th><th>Copia controlada</th><th>Acción</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var acc = r.estado === "pendiente"
           ? '<button class="adm-btn ok" data-res="aprobada" data-id="' + r.id + '">Aprobar</button> <button class="adm-btn no" data-res="rechazada" data-id="' + r.id + '">Rechazar</button>'
@@ -207,8 +241,16 @@
         return "<tr><td style=\"font-family:var(--mono);font-size:10px\">" + fecha(r.creado_en) + "</td><td>" + esc(r.email) +
           '</td><td class="code">' + esc(r.codigo) + '<br><span style="font-size:10.5px;color:var(--text3)">' + esc(r.sgc_documentos && r.sgc_documentos.nombre) +
           "</span></td><td>" + esc(r.motivo) + '</td><td><span class="est est-' + esc(r.estado) + '">' + esc(r.estado) + "</span>" + resuelto +
-          '</td><td style="font-size:10.5px">' + esc(r.drive_estado || (r.estado === "aprobada" ? "en cola" : "—")) + "</td><td>" + acc + "</td></tr>";
+          '</td><td style="font-size:10.5px">' + copiaTxt(r) + "</td><td>" + acc + "</td></tr>";
       }).join("") + "</tbody></table></div>";
+  }
+
+  function copiaTxt(r) {
+    var c = r.sgc_copias && (Array.isArray(r.sgc_copias) ? r.sgc_copias[0] : r.sgc_copias);
+    if (c) return '<span style="font-family:var(--mono)">' + esc(c.numero) + "</span><br>" + c.descargas + "/" + c.max_descargas +
+      " descargas · vence " + esc(c.vence) + (c.anulada ? ' · <b style="color:var(--red)">anulada</b>' : "");
+    if (r.drive_estado && /^error/.test(r.drive_estado)) return '<span style="color:var(--red)">' + esc(r.drive_estado) + "</span>";
+    return r.estado === "aprobada" ? "en preparación" : "—";
   }
 
   $("adm-sol").addEventListener("click", function (e) {

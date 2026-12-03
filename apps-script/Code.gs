@@ -4,11 +4,13 @@
  * La web ya no se sirve desde aquí. Este script:
  *   1. Lee la hoja FT-01 y la publica en Supabase (Conkosafe Lab) con sgc_sync.
  *   2. Avisa por correo a los administradores cuando un invitado pide un documento.
- *   3. Al aprobar una solicitud, comparte ese archivo de Drive con el invitado (lector)
- *      y le envía el enlace; al revocarla, le quita el permiso.
+ *   3. Al aprobar una solicitud, genera una COPIA CONTROLADA: convierte el documento a PDF y la
+ *      Edge Function sgc-copias lo sella (N.º, receptor, vigencia) y lo guarda en un bucket privado.
+ *      El invitado nunca recibe el archivo original de Drive.
  *
  * Configuración (una vez) — ver apps-script/LEEME.md:
  *   Propiedades del script → SGC_TOKEN = valor del secreto "sgc_sync_token" de Supabase Vault.
+ *   Servicios → + → Drive API (para convertir Word/Excel/PowerPoint a PDF).
  *   Ejecutar  instalar  y autorizar.
  */
 
@@ -94,8 +96,35 @@ function driveId_(url) {
   return m ? m[1] : null;
 }
 
-function itemDrive_(id) {
-  try { return DriveApp.getFileById(id); } catch (e) { return DriveApp.getFolderById(id); }
+/** Devuelve el documento como PDF (PDF original, Google Docs/Sheets/Slides u Office convertido). */
+function pdfDe_(id) {
+  var f = DriveApp.getFileById(id);
+  var mt = f.getMimeType();
+  if (mt === MimeType.PDF) return f.getBlob();
+  if (mt.indexOf('application/vnd.google-apps.') === 0) return f.getAs(MimeType.PDF);
+  var destino = /word|msword|opendocument\.text|rtf/.test(mt) ? 'application/vnd.google-apps.document'
+    : /sheet|excel|opendocument\.spreadsheet|csv/.test(mt) ? 'application/vnd.google-apps.spreadsheet'
+    : /presentation|powerpoint|opendocument\.presentation/.test(mt) ? 'application/vnd.google-apps.presentation' : null;
+  if (!destino) throw new Error('Formato no convertible a PDF: ' + mt);
+  // Requiere el servicio avanzado "Drive API" (Servicios → + → Drive API).
+  var tmp = Drive.Files.copy({ name: 'tmp-sgc-' + id, mimeType: destino }, id);
+  try { return DriveApp.getFileById(tmp.id).getAs(MimeType.PDF); }
+  finally { DriveApp.getFileById(tmp.id).setTrashed(true); }
+}
+
+function emitirCopia_(s) {
+  var id = driveId_(s.ruta);
+  if (!id || /\/folders\//.test(s.ruta)) throw new Error('El enlace del documento no es un archivo de Drive');
+  var pdf = pdfDe_(id);
+  var res = UrlFetchApp.fetch(SUPABASE_URL + '/functions/v1/sgc-copias', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY,
+               'x-sgc-token': PropertiesService.getScriptProperties().getProperty('SGC_TOKEN') },
+    payload: JSON.stringify({ accion: 'emitir', solicitud_id: s.id, pdf_base64: Utilities.base64Encode(pdf.getBytes()) })
+  });
+  var r = JSON.parse(res.getContentText() || '{}');
+  if (res.getResponseCode() >= 300) throw new Error(r.error || ('HTTP ' + res.getResponseCode()));
+  return r;
 }
 
 function procesarTareas() {
@@ -108,38 +137,26 @@ function procesarTareas() {
         to: admins,
         subject: 'SGC: ' + s.email + ' solicita ' + s.codigo,
         htmlBody: '<p><b>' + s.email + '</b>' + (s.invitado ? ' (' + s.invitado + (s.empresa ? ', ' + s.empresa : '') + ')' : '') +
-          ' solicita acceso a <b>' + s.codigo + ' — ' + s.nombre + '</b>.</p><p>Motivo: ' + (s.motivo || '—') + '</p>' +
+          ' solicita una copia controlada de <b>' + s.codigo + ' — ' + s.nombre + '</b>.</p><p>Motivo: ' + (s.motivo || '—') + '</p>' +
           '<p><a href="' + SGC_URL + '/#admin">Aprobar o rechazar en el SGC</a></p>'
       });
       rpc_('sgc_marcar', { p_id: s.id, p_accion: 'notificado' });
     } catch (e) { console.warn('Aviso ' + s.id + ': ' + e); }
   });
 
-  (t.compartir || []).forEach(function (s) {
-    var id = driveId_(s.ruta);
-    if (!id) { rpc_('sgc_marcar', { p_id: s.id, p_accion: 'error', p_detalle: 'El enlace no es un archivo de Drive' }); return; }
+  (t.emitir || []).forEach(function (s) {
     try {
-      itemDrive_(id).addViewer(s.email);
+      var r = emitirCopia_(s);
       MailApp.sendEmail({
         to: s.email,
-        subject: 'Acceso aprobado: ' + s.codigo + ' — ' + s.nombre,
-        htmlBody: '<p>Tu solicitud de acceso a <b>' + s.codigo + ' — ' + s.nombre + '</b> fue aprobada.</p>' +
-          '<p><a href="' + s.ruta + '">Abrir el documento</a> (también aparece en el SGC con el botón «Abrir»).</p>' +
-          '<p>Conkomerco S.A.C. — Sistema de Gestión de Calidad</p>'
+        subject: 'Copia controlada ' + r.numero + ': ' + s.codigo + ' — ' + s.nombre,
+        htmlBody: '<p>Tu solicitud fue aprobada. La copia controlada <b>' + r.numero + '</b> de <b>' + s.codigo + ' — ' + s.nombre +
+          '</b> está disponible en el SGC con el botón «Descargar copia controlada».</p>' +
+          '<p>Válida hasta: ' + r.vence + ' · Descargas permitidas: ' + r.max_descargas + '.</p>' +
+          '<p><a href="' + SGC_URL + '">Ingresar al SGC</a></p><p>Conkomerco S.A.C. — Sistema de Gestión de Calidad</p>'
       });
-      rpc_('sgc_marcar', { p_id: s.id, p_accion: 'compartido' });
     } catch (e) {
       rpc_('sgc_marcar', { p_id: s.id, p_accion: 'error', p_detalle: String(e.message || e) });
-    }
-  });
-
-  (t.retirar || []).forEach(function (s) {
-    var id = driveId_(s.ruta);
-    try {
-      if (id) itemDrive_(id).removeViewer(s.email);
-      rpc_('sgc_marcar', { p_id: s.id, p_accion: 'retirado' });
-    } catch (e) {
-      rpc_('sgc_marcar', { p_id: s.id, p_accion: 'error', p_detalle: 'No se pudo retirar: ' + String(e.message || e) });
     }
   });
 }

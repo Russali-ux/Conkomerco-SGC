@@ -413,6 +413,7 @@ body.sgc-bloqueado > *:not(#sgc-login):not(script){filter:blur(6px);pointer-even
 .user-link{color:var(--purple);text-decoration:none;}
 .user-out{border:1px solid var(--border2);background:var(--white);border-radius:8px;padding:4px 10px;font:700 11px var(--sans);color:var(--text2);cursor:pointer;}
 .user-out:hover{border-color:var(--red);color:var(--red);}
+button.dlink{cursor:pointer;font-family:var(--sans);}
 .dreq{border:1px solid var(--amber);background:var(--amber-bg);color:var(--amber);border-radius:6px;padding:3px 8px;font:700 10.5px var(--sans);cursor:pointer;white-space:nowrap;}
 .dreq:hover{background:var(--amber);color:#fff;}
 .dwait{font-size:10.5px;font-weight:700;color:var(--amber);white-space:nowrap;}
@@ -707,7 +708,7 @@ body.sgc-bloqueado > *:not(#sgc-login):not(script){filter:blur(6px);pointer-even
   <div class="section-header">
     <div class="section-eyebrow">06 · Administración</div>
     <div class="section-title" style="font-size:14px;">Accesos de invitados</div>
-    <div class="section-desc">Aprueba o rechaza las solicitudes de documentos, gestiona los correos externos invitados y revisa el registro de ingresos.</div>
+    <div class="section-desc">Aprueba o rechaza las solicitudes de copias controladas, gestiona los correos externos invitados y revisa el registro de ingresos y descargas.</div>
     <div class="divider-line"></div>
   </div>
   <div class="adm-tabs">
@@ -748,7 +749,7 @@ body.sgc-bloqueado > *:not(#sgc-login):not(script){filter:blur(6px);pointer-even
 <!-- SOLICITUD DE ACCESO -->
 <div id="sgc-modal" hidden>
   <form class="modal-card" id="modal-form">
-    <div class="modal-title">Solicitar acceso al documento</div>
+    <div class="modal-title">Solicitar copia controlada</div>
     <div class="modal-doc" id="modal-doc"></div>
     <textarea class="modal-input" id="modal-motivo" required maxlength="500" placeholder="Motivo de la solicitud (p. ej., auditoría de proveedor, revisión de procedimiento)"></textarea>
     <div class="login-msg" id="modal-msg"></div>
