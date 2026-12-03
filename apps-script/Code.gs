@@ -4,6 +4,7 @@
  * La web ya no se sirve desde aquí. Este script:
  *   1. Lee la hoja FT-01 y la publica en Supabase (Conkosafe Lab) con sgc_sync.
  *   2. Avisa por correo a los administradores cuando un invitado pide un documento.
+ *   2-bis. Invitados (Invitados.gs): los agrega a Cloudflare Access y les envía el correo de bienvenida.
  *   3. Al aprobar una solicitud, genera una COPIA CONTROLADA: convierte el documento a PDF y la
  *      Edge Function sgc-copias lo sella (N.º, receptor, vigencia) y lo guarda en un bucket privado.
  *      El invitado nunca recibe el archivo original de Drive.
@@ -54,7 +55,10 @@ function cadaMinuto() {
   try { registrarDescargasFT02(); } catch (e) { console.warn('FT-02: ' + e); }
 }
 
-function sincronizarForzado() { sincronizar_(true); }
+function sincronizarForzado() {
+  sincronizar_(true);
+  PropertiesService.getScriptProperties().deleteProperty('CF_HUELLA'); // revisa la regla de Cloudflare cada hora
+}
 
 /* ============================ Supabase =================================== */
 
@@ -131,6 +135,7 @@ function emitirCopia_(s) {
 function procesarTareas() {
   var t = rpc_('sgc_tareas', {});
   var admins = (t.admins || []).join(',');
+  try { procesarInvitados_(t); } catch (e) { console.warn('Invitados: ' + e); } // Invitados.gs
 
   (t.avisar || []).forEach(function (s) {
     try {

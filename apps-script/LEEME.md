@@ -47,6 +47,20 @@ Reglas (RLS, en la base de datos):
    Las descargas siguientes de la misma copia añaden «(descarga n/m)» al N.º de copia. Si una fila falla, se reintenta.
    La fila de ejemplo (fila 9) puede borrarse cuando quieras.
 
+### 1-ter. Invitados automáticos (Cloudflare Access + correo de bienvenida)
+
+1. En Apps Script: **+ → Script**, nómbralo `Invitados` y pega `apps-script/Invitados.gs`. Reemplaza también `Code.gs` por la versión nueva.
+2. En Cloudflare: **Mi perfil → API Tokens → Create Token → Create Custom Token**.
+   - Nombre: `SGC Apps Script`.
+   - Permisos: **Account → Access: Apps and Policies → Edit**.
+   - Account Resources: **Include → Finanzas@conkomerco.com's Account**.
+   - Crear y copiar el token (solo se muestra una vez).
+3. En Apps Script: **Configuración del proyecto → Propiedades del script → Añadir** `CF_TOKEN` = el token. No lo pegues en el código ni en el chat.
+4. Ejecuta `diagnosticoCloudflare`: el registro debe mostrar la regla con `conkomerco.com`.
+
+Desde entonces, al pulsar **Invitar** en la web, en ≈1 minuto el correo queda en la regla
+"SGC - Conkomerco e invitados" y el invitado recibe el correo de bienvenida. Si lo desactivas o vence, se retira de la regla.
+
 ## 2. Supabase — inicio de sesión
 
 1. **Authentication → URL Configuration**

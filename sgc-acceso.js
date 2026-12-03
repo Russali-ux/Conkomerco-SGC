@@ -264,11 +264,13 @@
   function pintarInvitados(rows) {
     if (!rows.length) { $("adm-inv-lista").innerHTML = '<div class="adm-empty">Aún no hay invitados.</div>'; return; }
     var hoy = new Date().toISOString().slice(0, 10);
-    $("adm-inv-lista").innerHTML = '<div class="twrap"><table><thead><tr><th>Correo</th><th>Nombre</th><th>Empresa</th><th>Vence</th><th>Estado</th><th>Invitado por</th><th></th></tr></thead><tbody>' +
+    $("adm-inv-lista").innerHTML = '<div class="twrap"><table><thead><tr><th>Correo</th><th>Nombre</th><th>Empresa</th><th>Vence</th><th>Estado</th><th>Bienvenida</th><th>Invitado por</th><th></th></tr></thead><tbody>' +
       rows.map(function (r) {
         var vigente = r.activo && (!r.vence || r.vence >= hoy);
         return "<tr><td>" + esc(r.email) + "</td><td>" + esc(r.nombre) + "</td><td>" + esc(r.empresa) + "</td><td>" + esc(r.vence || "—") +
           '</td><td><span class="est ' + (vigente ? "est-aprobada" : "est-revocada") + '">' + (vigente ? "activo" : (r.activo ? "vencido" : "inactivo")) + "</span></td><td style=\"font-size:10.5px\">" +
+          (r.bienvenida_en ? "✉ " + esc(new Date(r.bienvenida_en).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" })) : (vigente ? "⏳ en cola (≈1 min)" : "—")) +
+          "</td><td style=\"font-size:10.5px\">" +
           esc(r.creado_por) + '</td><td><button class="adm-btn ' + (r.activo ? "no" : "ok") + '" data-inv="' + esc(r.email) + '" data-activo="' + (!r.activo) + '">' +
           (r.activo ? "Desactivar" : "Activar") + "</button></td></tr>";
       }).join("") + "</tbody></table></div>";
