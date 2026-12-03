@@ -38,9 +38,14 @@ Reglas (RLS, en la base de datos):
    (Si ya la convertiste a mano: propiedad `FT02_ID` = su ID.)
 3. Ejecutar **diagnosticoFT02** y revisar qué dato irá en cada columna. Si hay que ajustar, cambiar los
    sinónimos en `FT02_CAMPOS`. Para fijar la pestaña: propiedad `FT02_HOJA` = su nombre.
-4. Listo: cada descarga de copia controlada se escribe en FT-02 en ≤ 1 minuto (N.º de copia, documento, versión,
-   destinatario y empresa, motivo, quién autorizó, fecha, vigencia, «recepción electrónica» y N.º de descarga),
-   copiando el formato de la fila anterior. Si una fila falla, se reintenta al minuto siguiente.
+4. Listo: cada descarga de copia controlada agrega una fila en FT-02 (≤ 1 minuto), con el formato de la fila anterior:
+
+   | ¿Entrada o Salida? | Fecha | Nombre del Documento | Receptor | Emisor | ¿Físico o Virtual? | Fecha de Expiración | N° de Copia | ¿Ha sido devuelto? |
+   |---|---|---|---|---|---|---|---|---|
+   | SALIDA | fecha de descarga | código + nombre (vN) | empresa — nombre (correo) | CONKOMERCO | VIRTUAL | vigencia de la copia | CC-AAAA-NNNN | NO |
+
+   Las descargas siguientes de la misma copia añaden «(descarga n/m)» al N.º de copia. Si una fila falla, se reintenta.
+   La fila de ejemplo (fila 9) puede borrarse cuando quieras.
 
 ## 2. Supabase — inicio de sesión
 
