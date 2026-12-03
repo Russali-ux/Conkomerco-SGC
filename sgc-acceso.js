@@ -14,7 +14,7 @@
   var SUPABASE_KEY = "sb_publishable_flFcuGOw6z-xBYCA6IJV6g_94k4fbH_"; // clave pública (no secreta)
   var DOMINIO = "@conkomerco.com";
   var ADMIN_CONTACTO = "russbelt.aliaga@conkomerco.com";
-  var REFRESCO_MS = 5 * 60 * 1000;
+  var REFRESCO_MS = 60 * 1000;   // relee la lista cada minuto
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
