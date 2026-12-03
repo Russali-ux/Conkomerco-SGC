@@ -29,6 +29,19 @@ Reglas (RLS, en la base de datos):
 5. **Implementar → Gestionar implementaciones** → archivar la aplicación web antigua (ya no se usa).
 6. GitHub → Settings → Developer settings → Fine-grained tokens → **FT01 SGC** → Delete.
 
+### 1-bis. Registro automático en FT-02 (Lista de Distribución)
+
+1. En el mismo proyecto: **Archivos → + → Secuencia de comandos** → nombre `FT02` → pegar `apps-script/FT02.gs`.
+2. FT-02 está como .xlsx y Apps Script no escribe en Excel. Ejecutar **prepararFT02** una vez: crea la versión
+   de Hojas de cálculo de Google en la misma carpeta (el registro muestra el enlace). Desde entonces esa es la
+   FT-02 viva: actualizar su enlace «vivo» en FT-01 y dejar el .xlsx como respaldo.
+   (Si ya la convertiste a mano: propiedad `FT02_ID` = su ID.)
+3. Ejecutar **diagnosticoFT02** y revisar qué dato irá en cada columna. Si hay que ajustar, cambiar los
+   sinónimos en `FT02_CAMPOS`. Para fijar la pestaña: propiedad `FT02_HOJA` = su nombre.
+4. Listo: cada descarga de copia controlada se escribe en FT-02 en ≤ 1 minuto (N.º de copia, documento, versión,
+   destinatario y empresa, motivo, quién autorizó, fecha, vigencia, «recepción electrónica» y N.º de descarga),
+   copiando el formato de la fila anterior. Si una fila falla, se reintenta al minuto siguiente.
+
 ## 2. Supabase — inicio de sesión
 
 1. **Authentication → URL Configuration**

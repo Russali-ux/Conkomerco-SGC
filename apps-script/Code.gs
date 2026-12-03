@@ -51,6 +51,7 @@ function cadaMinuto() {
     sincronizar_(false);
   }
   procesarTareas();
+  try { registrarDescargasFT02(); } catch (e) { console.warn('FT-02: ' + e); }
 }
 
 function sincronizarForzado() { sincronizar_(true); }
