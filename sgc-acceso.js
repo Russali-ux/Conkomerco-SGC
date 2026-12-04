@@ -53,6 +53,7 @@
     document.body.classList.remove("sgc-bloqueado");
     $("sgc-login").hidden = true;
   }
+  var ADMIN_CONTACTO = "russbelt.aliaga@conkomerco.com";
   var destino = function () { return window.location.origin + window.location.pathname; };
 
   $("login-google").addEventListener("click", function () {
@@ -63,10 +64,19 @@
     e.preventDefault();
     var email = $("login-email").value.trim().toLowerCase();
     if (!email) return;
-    loginMsg("Enviando…");
-    sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: destino() } }).then(function (r) {
-      if (r.error) loginMsg("No se pudo enviar el enlace: " + r.error.message, "err");
-      else loginMsg("Revisa tu correo y abre el enlace en este mismo navegador.", "ok");
+    loginMsg("Verificando…");
+    // Solo se envía el enlace a correos @conkomerco.com o invitados autorizados por el administrador.
+    sb.rpc("sgc_puede_ingresar", { p_email: email }).then(function (v) {
+      if (v.error) { loginMsg("No se pudo verificar el correo: " + v.error.message, "err"); return; }
+      if (!v.data) {
+        loginMsg("Este correo no está autorizado. Solicita el acceso al administrador del SGC: " + ADMIN_CONTACTO + ".", "err");
+        return;
+      }
+      loginMsg("Enviando…");
+      sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: destino() } }).then(function (r) {
+        if (r.error) loginMsg("No se pudo enviar el enlace: " + r.error.message, "err");
+        else loginMsg("Revisa tu correo y abre el enlace en este mismo navegador.", "ok");
+      });
     });
   });
   $("user-out").addEventListener("click", function () {

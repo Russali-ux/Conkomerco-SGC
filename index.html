@@ -407,6 +407,8 @@ body.sgc-bloqueado > *:not(#sgc-login):not(script){filter:blur(6px);pointer-even
 .login-msg{font-size:12px;font-weight:700;margin-top:12px;line-height:1.5;color:var(--text2);}
 .login-msg.err{color:var(--red);}
 .login-msg.ok{color:var(--green);}
+.login-note{font-size:11.5px;line-height:1.55;color:var(--text2);margin-top:16px;padding-top:14px;border-top:1px solid var(--border,#e5e7eb);}
+.login-note a{color:inherit;font-weight:700;}
 .user-box{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--text2);margin-right:6px;}
 .user-box[hidden]{display:none;}
 .user-mail{font-family:var(--mono);font-size:10.5px;}
@@ -745,6 +747,8 @@ button.dlink{cursor:pointer;font-family:var(--sans);}
       <button class="login-btn" type="submit">Enviarme el enlace</button>
     </form>
     <div class="login-msg" id="login-msg"></div>
+    <div class="login-note">Solo pueden ingresar cuentas <b>@conkomerco.com</b> y correos <b>autorizados previamente</b> por el administrador.
+      Si eres invitado y aún no tienes acceso, solicítalo a <a href="mailto:russbelt.aliaga@conkomerco.com?subject=Solicitud%20de%20acceso%20al%20SGC">russbelt.aliaga@conkomerco.com</a>.</div>
   </div>
 </div>
 
