@@ -53,7 +53,6 @@
     document.body.classList.remove("sgc-bloqueado");
     $("sgc-login").hidden = true;
   }
-  var ADMIN_CONTACTO = "russbelt.aliaga@conkomerco.com";
   var destino = function () { return window.location.origin + window.location.pathname; };
 
   $("login-google").addEventListener("click", function () {
