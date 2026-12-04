@@ -104,9 +104,9 @@ function enviarBienvenida_(i) {
       (i.empresa ? ' (' + i.empresa + ')' : '') + (vence ? ', vigente hasta el <b>' + vence + '</b>' : '') + '.</p>' +
       '<p><a href="' + SGC_URL + '" style="background:#0b5cad;color:#fff;padding:9px 16px;border-radius:6px;text-decoration:none">Ingresar al SGC</a></p>' +
       '<p><b>Cómo ingresar</b></p><ol>' +
-      '<li>Abra <a href="' + SGC_URL + '">' + SGC_URL + '</a> y escriba este correo: <b>' + i.email + '</b>.</li>' +
-      '<li>Recibirá un <b>código de 6 dígitos</b> (remitente Cloudflare). Escríbalo en la página.</li>' +
-      '<li>Inicie sesión en el SGC con <b>Google</b> o con <b>enlace por correo</b>, usando el mismo correo.</li></ol>' +
+      '<li>Abra <a href="' + SGC_URL + '">' + SGC_URL + '</a>.</li>' +
+      '<li>Pulse <b>Ingresar con Google</b> (si su correo es de Google) o escriba <b>' + i.email + '</b> y pulse <b>Enviarme el enlace</b>.</li>' +
+      '<li>Si eligió el enlace, ábralo desde el correo que recibirá y quedará dentro del SGC.</li></ol>' +
       '<p><b>Documentos:</b> puede consultar la lista maestra completa. Para obtener un documento, pulse ' +
       '«🔒 Solicitar copia»; al ser aprobada, podrá descargar una <b>copia controlada</b> en PDF, numerada y con vigencia limitada.</p>' +
       '<p>Este acceso es personal e intransferible. Si no esperaba esta invitación, puede ignorar este correo.</p>' +
